@@ -1,0 +1,30 @@
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# VS Code
+.vscode/
+
+# Visual Studio
+.vs/
+
+# WebStorm / IntelliJ
+.idea/
+
+# Temporary files
+*.tmp
+*.log
+*.bak
+
+# Node.js (not needed for this project, but prevents accidental commits)
+node_modules/
+
+# Environment variables
+.env
+.env.*
+
+# Build files
+dist/
+build/
