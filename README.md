@@ -1,5 +1,19 @@
 Tehtävien jakaminen
 
+
+Ryhmä: Violeta, Iiris, Bohdan, Juuso
+
+## Työnjako
+
+| Osa | Tiedosto | Tekijä |
+| :--- | :--- | :--- |
+| Pelilogiikka ja sanasto | `js/game.js`, `js/dictionary.js`, `data/sanat.json` | Violeta |
+| Käyttöliittymä ja grafiikka | `index.html`, `css/style.css`, `css/game.css`, `css/responsive.css`, `js/ui.js` | Iiris |
+| Tulokset, ajanotto ja JSON | `js/results.js`, `js/timer.js`, `data/tulokset.json` | Bohdan |
+| Pelaajaprofiilit, tilastot, asetukset ja testaus | `js/main.js`, `js/profile.js`, `js/statistics.js`, `README.md` | Juuso |
+
+Jokainen muokkaa vain omia tiedostojaan. Ennen työn aloittamista aina `git pull`, ja pieniä committeja usein.
+
 Violeta – Pelilogiikka ja sanasto
 
 JavaScript
@@ -216,4 +230,4 @@ tarjoaa ja mitä tietoja välitetään ui.js- ja results.js-moduuleille.
 
 Näin vältetään tilanne, jossa neljä osallistujaa toteuttaa omat osuutensa, mutta niitä ei saada
 
-yhdistettyä toimivaksi sovellukseksi - інша людинка запропонувала нові ролі 
+yhdistettyä toimivaksi sovellukseksi
