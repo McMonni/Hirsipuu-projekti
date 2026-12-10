@@ -1,165 +1,198 @@
-:root {
-  --bg-color: #f8fafc;
-  --surface-color: #ffffff;
-  --text-color: #0f172a;
-  --muted-color: #64748b;
-  --primary-color: #2563eb;
-  --primary-hover: #1d4ed8;
-  --correct-bg: #16a34a;
-  --wrong-bg: #dc2626;
-  --border-color: #cbd5e1;
-  --focus-ring: #f59e0b;
-}
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ".split("");
 
-[data-theme="dark"] {
-  --bg-color: #0f172a;
-  --surface-color: #1e293b;
-  --text-color: #f1f5f9;
-  --muted-color: #94a3b8;
-  --primary-color: #3b82f6;
-  --primary-hover: #60a5fa;
-  --correct-bg: #22c55e;
-  --wrong-bg: #ef4444;
-  --border-color: #334155;
-  --focus-ring: #fbbf24;
-}
+export const UI = {
+  views: {
+    start: document.getElementById("start-screen"),
+    game: document.getElementById("game-screen"),
+    end: document.getElementById("end-screen"),
+    stats: document.getElementById("stats-screen"),
+  },
+  keyboardEl: document.getElementById("keyboard"),
+  wordEl: document.getElementById("word-display"),
+  wrongCountEl: document.getElementById("wrong-count"),
+  hangmanDescEl: document.getElementById("hangman-desc"),
+  bodyParts: document.querySelectorAll(".body-part"),
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+  /**
+   * Alustaa käyttöliittymän kuuntelijat.
+   * @param {Function} onGuessCallback - Kutsutaan kun pelaaja arvaa kirjaimen (esim. game.guessLetter)
+   * @param {Function} onStartCallback - Kutsutaan kun peli aloitetaan (esim. main.startGame)
+   */
+  init(onGuessCallback, onStartCallback) {
+    this.onGuess = onGuessCallback;
+    this.setupTheme();
+    this.buildKeyboard();
 
-body {
-  font-family: system-ui, -apple-system, sans-serif;
-  background-color: var(--bg-color);
-  color: var(--text-color);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transition: background-color 0.2s, color 0.2s;
-}
+    document
+      .getElementById("start-btn")
+      .addEventListener("click", onStartCallback);
+    document
+      .getElementById("restart-btn")
+      .addEventListener("click", onStartCallback);
 
-.app-header {
-  width: 100%;
-  max-width: 850px;
-  padding: 1rem;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-}
+    // Navigaatiopainikkeet
+    document.getElementById("nav-game-btn").addEventListener("click", () => {
+      this.showView("start");
+    });
+    document.getElementById("nav-stats-btn").addEventListener("click", () => {
+      this.showView("stats");
+    });
 
-.header-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
+    // Fyysisen näppäimistön tuki
+    document.addEventListener("keydown", (e) => {
+      if (this.views.game.hidden) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
 
-.app-container {
-  width: 100%;
-  max-width: 850px;
-  padding: 1rem;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-}
+      const letter = e.key.toUpperCase();
+      if (ALPHABET.includes(letter)) {
+        const btn = this.keyboardEl.querySelector(`[data-letter="${letter}"]`);
+        if (btn && !btn.disabled) {
+          this.onGuess(letter);
+        }
+      }
+    });
+  },
 
-.view {
-  width: 100%;
-}
+  /**
+   * Alustaa ja vaihtaa tumman ja vaalean teeman välillä.
+   */
+  setupTheme() {
+    const toggleBtn = document.getElementById("theme-toggle");
+    const savedTheme =
+      localStorage.getItem("hangman-theme") ||
+      (window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light");
 
-.view[hidden] {
-  display: none;
-}
+    document.documentElement.setAttribute("data-theme", savedTheme);
 
-button, .button-like {
-  cursor: pointer;
-  font-family: inherit;
-  border-radius: 8px;
-  border: 2px solid var(--border-color);
-  background: var(--surface-color);
-  color: var(--text-color);
-  padding: 0.55rem 1rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  display: inline-block;
-}
+    toggleBtn.addEventListener("click", () => {
+      const currentTheme = document.documentElement.getAttribute("data-theme");
+      const newTheme = currentTheme === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", newTheme);
+      localStorage.setItem("hangman-theme", newTheme);
+    });
+  },
 
-button:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
-}
+  /**
+   * Rakentaa näyttönäppäimistön painikkeet.
+   */
+  buildKeyboard() {
+    this.keyboardEl.innerHTML = "";
+    ALPHABET.forEach((letter) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "key-btn";
+      btn.textContent = letter;
+      btn.dataset.letter = letter;
+      btn.addEventListener("click", () => this.onGuess(letter));
+      this.keyboardEl.appendChild(btn);
+    });
+  },
 
-.primary-btn {
-  background-color: var(--primary-color);
-  color: #ffffff;
-  border-color: var(--primary-color);
-  margin-top: 1.5rem;
-  font-size: 1.1rem;
-  padding: 0.75rem 1.75rem;
-}
+  /**
+   * Vaihtaa näkyvän näkymän ja piilottaa muut.
+   * @param {string} viewName - Näkymän avain (start, game, end, stats)
+   */
+  showView(viewName) {
+    Object.entries(this.views).forEach(([key, element]) => {
+      if (element) {
+        element.hidden = key !== viewName;
+      }
+    });
+  },
 
-.primary-btn:hover {
-  background-color: var(--primary-hover);
-}
+  /**
+   * Nollaa pelinäkymän uutta kierrosta varten.
+   * @param {string} maskedWord - Alustava piilotettu sana (esim. "_ _ _ _")
+   * @param {number} maxWrong - Maksimimäärä vääriä arvauksia
+   */
+  resetGameView(maskedWord, maxWrong = 6) {
+    this.updateWord(maskedWord);
+    this.updateHangman(0, maxWrong);
 
-/* Lomakkeet ja asetukset */
-.inline-form, .options-group {
-  margin-top: 1.25rem;
-  border: none;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.5rem;
-}
+    const buttons = this.keyboardEl.querySelectorAll("button");
+    buttons.forEach((btn) => {
+      btn.disabled = false;
+      btn.classList.remove("correct", "wrong");
+    });
 
-input[type="text"], select {
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  border: 2px solid var(--border-color);
-  background: var(--surface-color);
-  color: var(--text-color);
-  font-size: 1rem;
-}
+    this.showView("game");
+  },
 
-/* Tilastot ja tulostaulukko */
-.card {
-  background: var(--surface-color);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  padding: 1.25rem;
-  margin-top: 1.25rem;
-  text-align: left;
-}
+  /**
+   * Päivittää arvattavan sanan näkymään.
+   * @param {string} maskedWord - Näytettävä merkkijono (esim. "K _ I R A")
+   */
+  updateWord(maskedWord) {
+    if (this.wordEl) {
+      this.wordEl.textContent = maskedWord;
+    }
+  },
 
-#stats-list {
-  list-style: none;
-  margin-top: 0.75rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 0.5rem;
-}
+  /**
+   * Merkitsee arvatun kirjaimen käytetyksi ja tyylittelee sen tuloksen mukaan.
+   * @param {string} letter - Arvattu kirjain
+   * @param {boolean} isCorrect - Oliko arvaus oikein
+   */
+  markLetterUsed(letter, isCorrect) {
+    const btn = this.keyboardEl.querySelector(`[data-letter="${letter}"]`);
+    if (btn) {
+      btn.disabled = true;
+      btn.classList.add(isCorrect ? "correct" : "wrong");
+    }
+  },
 
-#leaderboard-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 0.75rem;
-}
+  /**
+   * Päivittää väärien arvausten laskurin, hirsipuun osat ja ruudunlukijan kuvauksen.
+   * @param {number} wrongCount - Väärien arvausten määrä
+   * @param {number} maxWrong - Maksimimäärä vääriä arvauksia
+   */
+  updateHangman(wrongCount, maxWrong = 6) {
+    if (this.wrongCountEl) {
+      this.wrongCountEl.textContent = `${wrongCount} / ${maxWrong}`;
+    }
 
-#leaderboard-table th, #leaderboard-table td {
-  padding: 0.6rem;
-  border-bottom: 1px solid var(--border-color);
-  text-align: left;
-}
+    this.bodyParts.forEach((part, index) => {
+      part.hidden = index >= wrongCount;
+    });
 
-.json-controls {
-  display: flex;
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
+    if (this.hangmanDescEl) {
+      this.hangmanDescEl.textContent = `Vääriä arvauksia ${wrongCount} / ${maxWrong}.`;
+    }
+  },
+
+  /**
+   * Näyttää pelin lopputuloksen loppunäkymässä.
+   * @param {boolean} isWin - Voittiko pelaaja
+   * @param {string} secretWord - Oikea sana
+   */
+  showEndScreen(isWin, secretWord) {
+    const resultTitle = document.getElementById("end-title");
+    const resultWord = document.getElementById("end-word");
+
+    if (resultTitle) {
+      resultTitle.textContent = isWin ? "Voitit pelin!" : "Hävisit pelin!";
+    }
+    if (resultWord) {
+      resultWord.textContent = secretWord;
+    }
+
+    this.showView("end");
+  },
+
+  /**
+   * Päivittää tilastonäkymän tiedot.
+   * @param {Object} stats - Tilasto-olio (esim. { played, wins, streak })
+   */
+  updateStats(stats) {
+    const playedEl = document.getElementById("stat-played");
+    const winsEl = document.getElementById("stat-wins");
+    const streakEl = document.getElementById("stat-streak");
+
+    if (playedEl) playedEl.textContent = stats.played ?? 0;
+    if (winsEl) winsEl.textContent = stats.wins ?? 0;
+    if (streakEl) streakEl.textContent = stats.streak ?? 0;
+  },
+};
+
