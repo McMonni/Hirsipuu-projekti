@@ -1,27 +1,34 @@
+/* =========================================
+   1. Perusmuuttujat ja teemat
+   ========================================= */
 :root {
   --bg-color: #f8fafc;
-  --surface-color: #ffffff;
   --text-color: #0f172a;
-  --muted-color: #64748b;
+  --muted-text: #64748b;
+  --card-bg: #ffffff;
   --primary-color: #2563eb;
   --primary-hover: #1d4ed8;
+  --key-bg: #e2e8f0;
+  --key-hover: #cbd5e1;
   --correct-bg: #16a34a;
   --wrong-bg: #dc2626;
   --border-color: #cbd5e1;
-  --focus-ring: #f59e0b;
+  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
 
 [data-theme="dark"] {
   --bg-color: #0f172a;
-  --surface-color: #1e293b;
-  --text-color: #f1f5f9;
-  --muted-color: #94a3b8;
+  --text-color: #f8fafc;
+  --muted-text: #94a3b8;
+  --card-bg: #1e293b;
   --primary-color: #3b82f6;
-  --primary-hover: #60a5fa;
+  --primary-hover: #2563eb;
+  --key-bg: #334155;
+  --key-hover: #475569;
   --correct-bg: #22c55e;
   --wrong-bg: #ef4444;
   --border-color: #334155;
-  --focus-ring: #fbbf24;
+  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.4);
 }
 
 * {
@@ -30,136 +37,291 @@
   padding: 0;
 }
 
+/* Varmistaa, että hidden-attribuutti toimii aina flex/grid-näkymissä */
+[hidden] {
+  display: none !important;
+}
+
 body {
-  font-family: system-ui, -apple-system, sans-serif;
   background-color: var(--bg-color);
   color: var(--text-color);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition: background-color 0.2s, color 0.2s;
+  padding: 1rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.app-header {
+/* =========================================
+   2. Yläpalkki ja navigaatio
+   ========================================= */
+header {
   width: 100%;
-  max-width: 850px;
-  padding: 1rem;
+  max-width: 800px;
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
   gap: 0.75rem;
 }
 
-.header-controls {
+header h1 {
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+  font-weight: 800;
+}
+
+nav {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 
-.app-container {
+.nav-btn,
+#theme-toggle {
+  background-color: var(--card-bg);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 40px;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.nav-btn:hover,
+#theme-toggle:hover {
+  background-color: var(--key-bg);
+}
+
+/* =========================================
+   3. Pääsäiliö ja yhteiset painikkeet
+   ========================================= */
+main {
   width: 100%;
-  max-width: 850px;
-  padding: 1rem;
+  max-width: 800px;
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
-  text-align: center;
 }
 
-.view {
-  width: 100%;
-}
-
-.view[hidden] {
-  display: none;
-}
-
-button, .button-like {
-  cursor: pointer;
-  font-family: inherit;
-  border-radius: 8px;
-  border: 2px solid var(--border-color);
-  background: var(--surface-color);
-  color: var(--text-color);
-  padding: 0.55rem 1rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  display: inline-block;
-}
-
-button:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.primary-btn {
+.primary-btn,
+#start-btn,
+#restart-btn {
   background-color: var(--primary-color);
   color: #ffffff;
-  border-color: var(--primary-color);
-  margin-top: 1.5rem;
+  border: none;
+  border-radius: 0.6rem;
+  padding: 0.85rem 1.75rem;
   font-size: 1.1rem;
-  padding: 0.75rem 1.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 48px;
+  transition: background-color 0.15s, transform 0.1s;
 }
 
-.primary-btn:hover {
+.primary-btn:hover,
+#start-btn:hover,
+#restart-btn:hover {
   background-color: var(--primary-hover);
 }
 
-/* Lomakkeet ja asetukset */
-.inline-form, .options-group {
-  margin-top: 1.25rem;
-  border: none;
+.primary-btn:active,
+#start-btn:active,
+#restart-btn:active {
+  transform: scale(0.98);
+}
+
+/* =========================================
+   4. Aloitus-, loppu- ja tilastonäkymät
+   ========================================= */
+#start-screen,
+#end-screen,
+#stats-screen {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  box-shadow: var(--shadow);
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+#end-word {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  color: var(--primary-color);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 1rem;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.stat-card {
+  background-color: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: var(--muted-text);
+}
+
+/* =========================================
+   5. Pelinäkymä, hirsipuu ja näppäimistö
+   ========================================= */
+#game-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.hangman-container {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 0.5rem;
 }
 
-input[type="text"], select {
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  border: 2px solid var(--border-color);
-  background: var(--surface-color);
-  color: var(--text-color);
-  font-size: 1rem;
-}
-
-/* Tilastot ja tulostaulukko */
-.card {
-  background: var(--surface-color);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  padding: 1.25rem;
-  margin-top: 1.25rem;
-  text-align: left;
-}
-
-#stats-list {
-  list-style: none;
-  margin-top: 0.75rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 0.5rem;
-}
-
-#leaderboard-table {
+.hangman-container svg {
   width: 100%;
-  border-collapse: collapse;
-  margin-top: 0.75rem;
+  max-width: 180px;
+  height: auto;
+  stroke: var(--text-color);
+  stroke-width: 3;
+  stroke-linecap: round;
+  fill: none;
 }
 
-#leaderboard-table th, #leaderboard-table td {
-  padding: 0.6rem;
-  border-bottom: 1px solid var(--border-color);
-  text-align: left;
+#wrong-count {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted-text);
 }
 
-.json-controls {
+.game-controls {
   display: flex;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
 }
+
+#word-display {
+  font-size: clamp(1.5rem, 6vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-align: center;
+  word-break: break-word;
+  padding: 0.5rem;
+}
+
+#keyboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
+  gap: 0.4rem;
+  width: 100%;
+  max-width: 600px;
+}
+
+.key-btn {
+  background-color: var(--key-bg);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  min-height: 44px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s, background-color 0.15s;
+}
+
+.key-btn:hover:not(:disabled) {
+  background-color: var(--key-hover);
+}
+
+.key-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.key-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.9;
+}
+
+.key-btn.correct {
+  background-color: var(--correct-bg);
+  color: #ffffff;
+  border-color: var(--correct-bg);
+}
+
+.key-btn.wrong {
+  background-color: var(--wrong-bg);
+  color: #ffffff;
+  border-color: var(--wrong-bg);
+}
+
+/* =========================================
+   6. Responsiivisuus: tabletti ja tietokone
+   ========================================= */
+@media (min-width: 768px) {
+  body {
+    padding: 2rem;
+  }
+
+  #start-screen,
+  #end-screen,
+  #stats-screen {
+    padding: 3rem 2.5rem;
+  }
+
+  #game-screen {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    align-items: center;
+    gap: 2.5rem;
+  }
+
+  .hangman-container svg {
+    max-width: 240px;
+  }
+
+  #keyboard {
+    grid-template-columns: repeat(10, 1fr);
+    gap: 0.5rem;
+  }
+
+  .key-btn {
+    min-height: 48px;
+    font-size: 1.1rem;
+  }
+}
+
