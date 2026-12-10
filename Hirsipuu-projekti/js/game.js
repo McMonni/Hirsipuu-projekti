@@ -24,6 +24,11 @@ function selectRandomWord(words) {
     return words[randomIndex];
 }
 
+//Display the hidden word
+function displayWord(word) {
+    return word.split('').map(() => ' '.join(' '));
+}
+
 // Start a new game
 async function startGame() {
     const words = await loadWords();
@@ -33,8 +38,10 @@ async function startGame() {
     }
 
     const secretWord = selectRandomWord(words);
+    const displayedWord = displayWord(secretWord);
 
     console.log('Secret word:', secretWord);
+    console.log('Displayed word:', displayedWord);
 }
 
 startGame();
