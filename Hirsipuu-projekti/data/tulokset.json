@@ -1,0 +1,32 @@
+[
+  {
+    "id": "seed-1",
+    "nickname": "Aino",
+    "word": "TIETOKONE",
+    "difficulty": "keskivaikea",
+    "wrongGuesses": 1,
+    "timeSeconds": 18.4,
+    "score": 850,
+    "date": "2026-12-08"
+  },
+  {
+    "id": "seed-2",
+    "nickname": "Mikko",
+    "word": "OHJELMOINTI",
+    "difficulty": "vaikea",
+    "wrongGuesses": 2,
+    "timeSeconds": 27.9,
+    "score": 920,
+    "date": "2026-12-08"
+  },
+  {
+    "id": "seed-3",
+    "nickname": "Jooni",
+    "word": "KAHVI",
+    "difficulty": "helppo",
+    "wrongGuesses": 0,
+    "timeSeconds": 9.2,
+    "score": 780,
+    "date": "2026-12-09"
+  }
+]

@@ -1,0 +1,48 @@
+@media (max-width: 600px) {
+  .header-controls {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .header-controls button {
+    flex: 1 1 auto;
+    min-width: 100px;
+    padding: 0.65rem 0.9rem;
+    font-size: 1rem;
+  }
+
+  #leaderboard-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  body {
+    padding: 2rem;
+  }
+
+  .view {
+    padding: 2.75rem 2.5rem;
+  }
+
+  .keyboard {
+    grid-template-columns: repeat(10, 1fr);
+    gap: 0.65rem;
+  }
+
+  .key-btn {
+    min-height: 58px;
+    font-size: 1.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}

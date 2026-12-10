@@ -1,0 +1,303 @@
+/* =========================================================
+   1. TEEMAMUUTTUJAT (Koralli & Limenvihreä)
+   ========================================================= */
+:root {
+  --bg-game: #d9f99d; /* Virkeä limenvihreä tausta */
+  --bg-card: #ffffff; /* Puhtaan valkoiset kortit ja laatikot */
+  --text-main: #1a2e05; /* Syvä tummanvihreä teksti (erinomainen kontrasti) */
+  --text-muted: #4d7c0f; /* Murrettu limenvihreä aputeksteille */
+  --border-color: #bef264; /* Raikas limenvihreä reunus laatikoihin */
+
+  /* Koralli pääväriksi ja pelin tilavärit */
+  --color-primary: #ff6b6b; /* Kirkas koralli pääpainikkeille */
+  --color-primary-hover: #fa5252; /* Tummempi koralli hover-tilaan */
+  --color-correct: #15803d;
+  --color-correct-bg: #bbf7d0;
+  --color-wrong: #e11d48;
+  --color-wrong-bg: #ffe4e6;
+  --gallows-stroke: #1a2e05;
+}
+
+[data-theme="dark"],
+.dark-theme {
+  --bg-game: #141e12;
+  --bg-card: #1f2e1c;
+  --text-main: #f7fee7;
+  --text-muted: #a3e635;
+  --border-color: #365314;
+
+  --color-primary: #ff6b6b;
+  --color-primary-hover: #ff8787;
+  --color-correct: #4ade80;
+  --color-correct-bg: #14532d;
+  --color-wrong: #fb7185;
+  --color-wrong-bg: #881337;
+  --gallows-stroke: #ecfccb;
+}
+
+/* =========================================================
+   2. PERUSASETUKSET JA YLÄPALKIN LAATIKOT
+   ========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  background: linear-gradient(135deg, #d9f99d 0%, #ecfccb 55%, #ffd8d8 100%);
+  color: var(--text-main);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+[data-theme="dark"] body,
+.dark-theme body {
+  background: linear-gradient(135deg, #141e12 0%, #1c1917 100%);
+}
+
+.app-header {
+  width: 100%;
+  max-width: 920px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 2px solid var(--border-color);
+}
+
+.app-header h1 {
+  font-size: clamp(1.65rem, 4.5vw, 2.25rem);
+  font-weight: 800;
+}
+
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Kaikki yläpalkin laatikot (Äänet, Teema, Peli, Tilastot) samalla tyylillä */
+.header-controls button,
+.json-controls button,
+.button-like {
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.7rem 1.35rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 52px;
+  min-width: 115px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.header-controls button:hover,
+.json-controls button:hover,
+.button-like:hover {
+  background-color: var(--border-color);
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   3. NÄKYMÄT, LOMAKKEET JA KORTIT
+   ========================================================= */
+.app-container {
+  width: 100%;
+  max-width: 920px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.view {
+  width: 100%;
+  padding: 2.25rem 1.75rem;
+  background-color: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  text-align: center;
+}
+
+.view h2 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+.view p {
+  color: var(--text-muted);
+  font-size: 1.15rem;
+  max-width: 50ch;
+}
+
+/* Nimimerkki- ja kategoria-asetukset aloitussivulla */
+.inline-form,
+.options-group {
+  width: 100%;
+  max-width: 440px;
+  background-color: var(--bg-game);
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  text-align: left;
+  font-weight: 700;
+}
+
+/* Siirtää "Pelin asetukset" -otsikon siististi laatikon sisälle */
+.options-group legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 0.35rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.inline-form input,
+.options-group select {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  min-height: 46px;
+}
+
+/* Korallinväriset päätoimintopainikkeet */
+.primary-btn {
+  padding: 0.85rem 2rem;
+  min-height: 54px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  border-radius: 10px;
+  box-shadow: 0 3px 8px rgba(255, 107, 107, 0.35);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.primary-btn:hover {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   4. TILASTOT JA TULOSTAULUKKO
+   ========================================================= */
+.card {
+  width: 100%;
+  background-color: var(--bg-game);
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+#stats-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem;
+}
+
+#stats-list li {
+  background-color: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  padding: 1.15rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+#leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--bg-card);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--border-color);
+}
+
+#leaderboard-table th,
+#leaderboard-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
+  font-size: 1rem;
+}
+
+#leaderboard-table th {
+  background-color: var(--bg-game);
+  font-weight: 800;
+}
+
+.json-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* Fokuskorostukset saavutettavuudelle */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.button-like:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
