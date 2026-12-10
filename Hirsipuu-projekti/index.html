@@ -1,91 +1,224 @@
-<!DOCTYPE html>
-<html lang="fi">
+<!doctype html>
+<html lang="fi" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hirsipuu</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/game.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <script src="js/game.js" defer></script>
   </head>
   <body>
-    <header>
+    <header class="app-header">
       <h1>Hirsipuu</h1>
-      <nav aria-label="Päävalikko">
-        <button type="button" id="nav-game-btn" class="nav-btn">Peli</button>
-        <button type="button" id="nav-stats-btn" class="nav-btn">Tilastot</button>
-        <button type="button" id="theme-toggle" aria-label="Vaihda teemaa">
-          Teema
+      <nav class="header-controls" aria-label="Pelin asetukset ja valikot">
+        <!-- Juuson osuus: Äänien mykistys -->
+        <button
+          id="mute-toggle"
+          type="button"
+          aria-label="Mykistä tai poista mykistys"
+        >
+          🔊 Äänet
         </button>
+        <!-- Iiriksen osuus: Teeman vaihto -->
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Vaihda tumma tai vaalea teema"
+        >
+          🌓 Teema
+        </button>
+        <!-- Näkymäpainikkeet Bohdanin ja Juuson osioille -->
+        <button id="nav-game-btn" type="button">Peli</button>
+        <button id="nav-stats-btn" type="button">Tilastot & Tulokset</button>
       </nav>
     </header>
 
-    <main>
-      <!-- Aloitusnäkymä -->
-      <section id="start-screen">
-        <h2>Tervetuloa pelaamaan!</h2>
-        <p>Arvaa salainen sana kirjain kerrallaan ennen kuin hirsipuu valmistuu.</p>
-        <button type="button" id="start-btn">Aloita peli</button>
+    <main class="app-container">
+      <!-- 1. ALOITUSNÄKYMÄ -->
+      <section
+        id="start-screen"
+        class="view active"
+        aria-labelledby="start-heading"
+      >
+        <h2 id="start-heading">Tervetuloa pelaamaan!</h2>
+        <p>Arvaa salainen sana kirjain kerrallaan. Sinulla on 6 yritystä.</p>
+
+        <!-- Juuson osuus: Pelaajaprofiili / nimimerkki -->
+        <form id="profile-form" class="inline-form">
+          <label for="player-name">Nimimerkki:</label>
+          <input
+            id="player-name"
+            type="text"
+            maxlength="20"
+            placeholder="Pelaaja"
+          />
+        </form>
+
+        <!-- Violetan osuus: Vaikeustaso / kategoria (valinnainen) -->
+        <fieldset id="game-options" class="options-group">
+          <legend>Pelin asetukset</legend>
+          <label for="category-select">Kategoria:</label>
+          <select id="category-select">
+            <option value="kaikki">Kaikki sanat</option>
+          </select>
+        </fieldset>
+
+        <button id="start-btn" class="primary-btn" type="button">
+          Aloita peli
+        </button>
       </section>
 
-      <!-- Pelinäkymä -->
-      <section id="game-screen" hidden>
+      <!-- 2. PELINÄKYMÄ -->
+      <section id="game-screen" class="view" hidden aria-label="Pelinäkymä">
+        <header class="status-bar">
+          <p id="status-text" aria-live="polite">
+            Virheitä: <span id="wrong-count">0</span> / 6
+          </p>
+          <!-- Bohdanin osuus: Ajanotto -->
+          <p id="timer-display" aria-live="off">
+            Aika: <time id="game-timer">00:00</time>
+          </p>
+        </header>
+
+        <!-- Hirsipuu-grafiikka (6 virhetilannetta) -->
         <figure class="hangman-container">
           <svg
+            id="hangman-svg"
             viewBox="0 0 200 250"
             role="img"
             aria-labelledby="hangman-desc"
           >
-            <desc id="hangman-desc">Vääriä arvauksia 0 / 6.</desc>
-            <!-- Hirsipuun teline (aina näkyvissä) -->
-            <line x1="20" y1="230" x2="100" y2="230" />
-            <line x1="60" y1="230" x2="60" y2="20" />
-            <line x1="60" y1="20" x2="140" y2="20" />
-            <line x1="140" y1="20" x2="140" y2="50" />
+            <title id="hangman-desc">Hirsipuu: 0 virhettä 6:sta</title>
+            <line x1="20" y1="230" x2="100" y2="230" class="gallows" />
+            <line x1="60" y1="230" x2="60" y2="20" class="gallows" />
+            <line x1="60" y1="20" x2="140" y2="20" class="gallows" />
+            <line x1="140" y1="20" x2="140" y2="50" class="gallows" />
 
-            <!-- Ruumiinosat (6 kpl, piilotettu oletuksena) -->
-            <circle class="body-part" cx="140" cy="70" r="20" hidden />
-            <line class="body-part" x1="140" y1="90" x2="140" y2="150" hidden />
-            <line class="body-part" x1="140" y1="110" x2="115" y2="135" hidden />
-            <line class="body-part" x1="140" y1="110" x2="165" y2="135" hidden />
-            <line class="body-part" x1="140" y1="150" x2="120" y2="190" hidden />
-            <line class="body-part" x1="140" y1="150" x2="160" y2="190" hidden />
+            <circle cx="140" cy="70" r="20" class="body-part" data-step="1" />
+            <line
+              x1="140"
+              y1="90"
+              x2="140"
+              y2="150"
+              class="body-part"
+              data-step="2"
+            />
+            <line
+              x1="140"
+              y1="110"
+              x2="115"
+              y2="135"
+              class="body-part"
+              data-step="3"
+            />
+            <line
+              x1="140"
+              y1="110"
+              x2="165"
+              y2="135"
+              class="body-part"
+              data-step="4"
+            />
+            <line
+              x1="140"
+              y1="150"
+              x2="120"
+              y2="190"
+              class="body-part"
+              data-step="5"
+            />
+            <line
+              x1="140"
+              y1="150"
+              x2="160"
+              y2="190"
+              class="body-part"
+              data-step="6"
+            />
           </svg>
-          <figcaption id="wrong-count" aria-live="polite">0 / 6</figcaption>
         </figure>
 
-        <section class="game-controls" aria-label="Pelin ohjaimet">
-          <p id="word-display" aria-live="polite">_ _ _ _ _</p>
-          <fieldset id="keyboard" aria-label="Kirjainnäppäimistö"></fieldset>
-        </section>
+        <!-- Arvattava sana -->
+        <output
+          id="word-display"
+          class="word-display"
+          aria-label="Arvattava sana"
+        ></output>
+
+        <!-- Näytön kirjainpainikkeet -->
+        <fieldset
+          id="keyboard"
+          class="keyboard"
+          aria-label="Kirjainpainikkeet"
+        ></fieldset>
       </section>
 
-      <!-- Lopetusnäkymä -->
-      <section id="end-screen" hidden>
-        <h2 id="end-title">Peli päättyi</h2>
-        <p>Oikea sana oli:</p>
-        <p id="end-word"></p>
-        <button type="button" id="restart-btn">Pelaa uudelleen</button>
+      <!-- 3. LOPETUSNÄKYMÄ -->
+      <section
+        id="end-screen"
+        class="view"
+        hidden
+        aria-labelledby="end-heading"
+      >
+        <h2 id="end-heading">Peli päättyi</h2>
+        <p id="end-message" aria-live="assertive"></p>
+        <p>Oikea sana oli: <strong id="revealed-word"></strong></p>
+        <p id="end-time-summary"></p>
+        <button id="restart-btn" class="primary-btn" type="button">
+          Pelaa uudelleen
+        </button>
       </section>
 
-      <!-- Tilastonäkymä -->
-      <section id="stats-screen" hidden>
-        <h2>Tilastot</h2>
-        <ul class="stats-grid">
-          <li class="stat-card">
-            <span id="stat-played" class="stat-value">0</span>
-            <span class="stat-label">Pelatut pelit</span>
-          </li>
-          <li class="stat-card">
-            <span id="stat-wins" class="stat-value">0</span>
-            <span class="stat-label">Voitot</span>
-          </li>
-          <li class="stat-card">
-            <span id="stat-streak" class="stat-value">0</span>
-            <span class="stat-label">Voittoputki</span>
-          </li>
-        </ul>
+      <!-- 4. TULOSTAULUKKO & TILASTOT (Bohdanin ja Juuson näkymä) -->
+      <section
+        id="stats-screen"
+        class="view"
+        hidden
+        aria-labelledby="stats-heading"
+      >
+        <h2 id="stats-heading">Tulokset ja tilastot</h2>
+
+        <!-- Juuson osuus: Pelaajan tilastot -->
+        <article id="player-stats" class="card" aria-label="Omat tilastot">
+          <h3>Omat tilastot</h3>
+          <ul id="stats-list"></ul>
+        </article>
+
+        <!-- Bohdanin osuus: Top 10 tulostaulukko + JSON vienti/tuonti -->
+        <article
+          id="leaderboard-section"
+          class="card"
+          aria-label="Parhaat tulokset"
+        >
+          <h3>Top 10 -tulokset</h3>
+          <table id="leaderboard-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Pelaaja</th>
+                <th>Sana</th>
+                <th>Virheet</th>
+                <th>Aika</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+          <menu class="json-controls">
+            <button id="export-json-btn" type="button">
+              Vie tulokset (JSON)
+            </button>
+            <label for="import-json-input" class="button-like"
+              >Tuo tulokset (JSON)</label
+            >
+            <input id="import-json-input" type="file" accept=".json" hidden />
+          </menu>
+        </article>
       </section>
     </main>
 
-    <script type="module" src="main.js"></script>
+    <!-- Juuson main.js toimii sovelluksen käynnistäjänä ja yhdistää muiden moduulit -->
+    <script type="module" src="js/main.js"></script>
   </body>
 </html>
