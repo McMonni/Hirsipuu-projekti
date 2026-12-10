@@ -1,0 +1,40 @@
+{
+  "people": [
+    {
+      "id": "p1",
+      "first": "Aino",
+      "last": "Virtanen",
+      "email": "aino@example.com"
+    },
+    {
+      "id": "p2",
+      "first": "Mika",
+      "last": "Laine",
+      "email": "mika@example.com"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Suunnittele etusivu",
+      "description": "Tee käyttöliittymän luonnos.",
+      "personId": "p1",
+      "due": "2026-12-20",
+      "created": "2026-12-10",
+      "priority": "Korkea",
+      "status": "Tekemättä",
+      "completed": null
+    },
+    {
+      "id": "t2",
+      "title": "Testaa lomake",
+      "description": "Tarkista pakolliset kentät.",
+      "personId": "p2",
+      "due": "2026-12-22",
+      "created": "2026-12-10",
+      "priority": "Normaali",
+      "status": "Työn alla",
+      "completed": null
+    }
+  ]
+}
