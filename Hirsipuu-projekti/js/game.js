@@ -1,47 +1,69 @@
-// Load words from the JSON dictionary
-async function loadWords() {
-    try {
-        const response = await fetch("./data/sanat.json");
+export class HangmanGame {
+    constructor(word, maxWrong = 6, difficulty = "kaikki") {
+        this.word = word.toUpperCase();
+        this.maxWrong = maxWrong;
+        this.difficulty = difficulty;
+        this.guessedLetters = [];
+        this.wrongGuesses = [];
+    }
 
-        if (!response.ok) {
-            throw new Error('Could not load dictionary');
+    // Korjattu displayWord: näyttää arvatut kirjaimet ja alaviivat muille
+    getMaskedWord() {
+        return this.word
+            .split('')
+            .map(letter => (this.guessedLetters.includes(letter) ? letter : '_'))
+            .join(' ');
+    }
+
+    // Käsittelee yhden kirjainarvauksen
+    guess(letter) {
+        const char = letter.toUpperCase();
+
+        if (this.isGameOver || this.guessedLetters.includes(char)) {
+            return { isCorrect: false, alreadyGuessed: true };
         }
 
-        const words = await response.json();
+        this.guessedLetters.push(char);
+        const isCorrect = this.word.includes(char);
 
-        console.log('Total words:', words.length);
+        if (!isCorrect) {
+            this.wrongGuesses.push(char);
+        }
 
-        return words;
-
-    } catch (error) {
-        console.log('Dictionary loading error:', error);
-    }
-}
-
-// Select a random word
-function selectRandomWord(words) {
-    const randomIndex = Math.floor(Math.random() * words.length);
-    return words[randomIndex];
-}
-
-//Display the hidden word
-function displayWord(word) {
-    return word.split('').map(() => ' '.join(' '));
-}
-
-// Start a new game
-async function startGame() {
-    const words = await loadWords();
-
-    if (!words) {
-        return;
+        return { isCorrect, alreadyGuessed: false };
     }
 
-    const secretWord = selectRandomWord(words);
-    const displayedWord = displayWord(secretWord);
+    get isWon() {
+        return this.word.split('').every(letter => this.guessedLetters.includes(letter));
+    }
 
-    console.log('Secret word:', secretWord);
-    console.log('Displayed word:', displayedWord);
+    get isGameOver() {
+        return this.isWon || this.wrongGuesses.length >= this.maxWrong;
+    }
+
+    calculateScore(timeSeconds) {
+        if (!this.isWon) return 0;
+        const baseScore = this.word.length * 100;
+        const errorPenalty = this.wrongGuesses.length * 50;
+        const timePenalty = Math.floor(timeSeconds * 2);
+        return Math.max(10, baseScore - errorPenalty - timePenalty);
+    }
+
+    toState() {
+        return {
+            word: this.word,
+            maxWrong: this.maxWrong,
+            difficulty: this.difficulty,
+            guessedLetters: [...this.guessedLetters],
+            wrongGuesses: [...this.wrongGuesses],
+            isGameOver: this.isGameOver
+        };
+    }
+
+    static fromState(state) {
+        const game = new HangmanGame(state.word, state.maxWrong, state.difficulty);
+        game.guessedLetters = Array.isArray(state.guessedLetters) ? state.guessedLetters : [];
+        game.wrongGuesses = Array.isArray(state.wrongGuesses) ? state.wrongGuesses : [];
+        return game;
+    }
 }
-
-startGame();
