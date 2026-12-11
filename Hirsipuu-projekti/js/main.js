@@ -27,7 +27,7 @@ import {
   getUnlockedAchievements
 } from "./statistics.js";
 
-let wordsList = [];
+let wordsData = null;
 let currentGame = null;
 
 // Alustetaan ajastin päivittämään <time id="game-timer">-elementtiä
@@ -41,22 +41,22 @@ const timer = new GameTimer((seconds) => {
 });
 
 /**
- * Sovelluksen käynnistys
+ * Sovelluksen käynnistys sivun latautuessa
  */
 async function initApp() {
   UI.init(handleGuess, startNewGame);
   setupProfileAndControls();
 
-  // Ladataan sanalista ja täytetään kategoria-/vaikeustasovalikko tarvittaessa
-  wordsList = (await loadWords()) || ["OHJELMOINTI", "TIETOKONE", "HIRSIPUU"];
-  populateCategoryOptions(wordsList);
+  // Ladataan sanalista ja täytetään kategoria-/vaikeustasovalikko
+  wordsData = (await loadWords()) || ["OHJELMOINTI", "TIETOKONE", "HIRSIPUU"];
+  populateCategoryOptions(wordsData);
 
-  // Ladataan tulokset ja piirretään taulukko HTML:n #leaderboard-body-elementtiin
+  // Ladataan tulokset ja piirretään Top 10 -taulukko
   await initResults("data/tulokset.json");
   renderLeaderboard("leaderboard-body");
   refreshStatsView();
 
-  // Palautetaan keskeneräinen peli, jos sellainen löytyy
+  // Tarkistetaan, jäikö edellinen peli kesken
   const savedState = loadUnfinishedGame();
   if (savedState && !savedState.isGameOver) {
     resumeSavedGame(savedState);
@@ -66,19 +66,26 @@ async function initApp() {
 }
 
 /**
- * Täyttää kategoria- / vaikeustasovalikon (#category-select)
+ * Täyttää kategoria- tai vaikeustasovalikon (#category-select)
  */
-function populateCategoryOptions(words) {
+function populateCategoryOptions(data) {
   const select = document.getElementById("category-select");
   if (!select) return;
 
-  // Jos sanat.json on taulukko merkkijonoja, tarjotaan pituuspohjaiset vaikeustasot
-  if (typeof words[0] === "string") {
+  if (!Array.isArray(data) && typeof data === "object" && data !== null) {
+    select.innerHTML = `<option value="kaikki">Kaikki kategoriat</option>`;
+    Object.keys(data).forEach((category) => {
+      const option = document.createElement("option");
+      option.value = category;
+      option.textContent = category;
+      select.appendChild(option);
+    });
+  } else {
     select.innerHTML = `
       <option value="kaikki">Kaikki sanat</option>
       <option value="helppo">Helppo (enintään 5 kirjainta)</option>
-      <option value="keskivaikea">Keskivaikea (5–8 kirjainta)</option>
-      <option value="vaikea">Vaikea (vähintään 8 kirjainta)</option>
+      <option value="keskivaikea">Keskivaikea (6–8 kirjainta)</option>
+      <option value="vaikea">Vaikea (vähintään 9 kirjainta)</option>
     `;
   }
 }
@@ -87,9 +94,8 @@ function populateCategoryOptions(words) {
  * Käynnistää uuden pelin
  */
 function startNewGame() {
-  if (!wordsList.length) return;
+  if (!wordsData) return;
 
-  // Tallennetaan nimimerkki varmuuden vuoksi ennen pelin alkua
   const nameInput = document.getElementById("player-name");
   if (nameInput && nameInput.value.trim()) {
     saveNickname(nameInput.value);
@@ -97,12 +103,11 @@ function startNewGame() {
 
   clearUnfinishedGame();
   const category = document.getElementById("category-select")?.value || "kaikki";
-  const secretWord = selectRandomWord(wordsList, category);
+  const secretWord = selectRandomWord(wordsData, category);
 
   currentGame = new HangmanGame(secretWord, 6, category);
 
   UI.resetGameView(currentGame.getMaskedWord(), currentGame.maxWrong);
-  // Korjataan UI.resetGameViewin jäljiltä wrong-count vastaamaan HTML:n "Virheitä: <span>0</span> / 6" -rakennetta
   updateWrongCountDisplay(0);
 
   timer.reset();
@@ -111,7 +116,7 @@ function startNewGame() {
 }
 
 /**
- * Palauttaa tallennetun pelin
+ * Palauttaa tallennetun keskeneräisen pelin
  */
 function resumeSavedGame(savedState) {
   currentGame = HangmanGame.fromState(savedState);
@@ -131,7 +136,7 @@ function resumeSavedGame(savedState) {
 }
 
 /**
- * Käsittelee kirjainarvauksen
+ * Käsittelee pelaajan kirjainarvauksen
  */
 function handleGuess(letter) {
   if (!currentGame || currentGame.isGameOver) return;
@@ -158,7 +163,7 @@ function handleGuess(letter) {
 }
 
 /**
- * Päivittää <span id="wrong-count">-laskurin ilman että "/ 6" monistuu
+ * Päivittää väärien arvausten laskurin (<span id="wrong-count">)
  */
 function updateWrongCountDisplay(count) {
   const wrongEl = document.getElementById("wrong-count");
@@ -168,7 +173,7 @@ function updateWrongCountDisplay(count) {
 }
 
 /**
- * Suoritetaan pelin päättyessä
+ * Suoritetaan pelin päättyessä (voitto tai häviö)
  */
 function handleGameOver() {
   const finalTime = timer.stop();
@@ -178,7 +183,11 @@ function handleGameOver() {
   const profile = getProfile();
   const score = currentGame.calculateScore(finalTime);
 
-  isWin ? sound.win() : sound.lose();
+  if (isWin) {
+    sound.win();
+  } else {
+    sound.lose();
+  }
 
   const { newAchievements } = addHistoryEntry({
     word: currentGame.word,
@@ -203,7 +212,6 @@ function handleGameOver() {
 
   refreshStatsView();
 
-  // Päivitetään HTML:n #end-screen-elementit
   const endMsg = document.getElementById("end-message");
   const revealedWord = document.getElementById("revealed-word");
   const timeSummary = document.getElementById("end-time-summary");
@@ -219,7 +227,7 @@ function handleGameOver() {
   if (timeSummary) {
     let summaryText = `Käytetty aika: ${finalTime.toFixed(1)} s | Virheitä: ${currentGame.wrongGuesses.length}/6`;
     if (newAchievements.length > 0) {
-      summaryText += ` | 🏆 Uusi saavutus: ${newAchievements.map((a) => a.title).join(", ")}`;
+      summaryText += ` | Uusi saavutus: ${newAchievements.map((a) => a.title).join(", ")}`;
     }
     timeSummary.textContent = summaryText;
   }
@@ -227,6 +235,9 @@ function handleGameOver() {
   UI.showView("end");
 }
 
+/**
+ * Tallentaa keskeneräisen pelin tilan localStorageen
+ */
 function persistCurrentGameState() {
   if (!currentGame || currentGame.isGameOver) return;
   saveUnfinishedGame({
@@ -236,7 +247,7 @@ function persistCurrentGameState() {
 }
 
 /**
- * Piirtää tilastot ja saavutukset HTML:n <ul id="stats-list">-elementtiin
+ * Piirtää tilastot ja saavutukset <ul id="stats-list">-elementtiin
  */
 function refreshStatsView() {
   const statsList = document.getElementById("stats-list");
