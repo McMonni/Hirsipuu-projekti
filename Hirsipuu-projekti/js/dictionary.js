@@ -16,30 +16,20 @@ const DICTIONARY_PATH = "data/sanat.json";
  * Loads words from the JSON dictionary.
  *
  * @param {string} filePath - Path to the JSON file.
- * @returns {Promise<Array|string[]>} Loaded dictionary.
+ * @returns {Promise<string[] | Record<string, string[]>>}
  */
 export async function loadWords(filePath = DICTIONARY_PATH) {
     try {
-        // Request the JSON file from the server.
         const response = await fetch(filePath);
 
-        // Check whether the file was loaded successfully.
         if (!response.ok) {
             throw new Error(
                 `HTTP error: ${response.status} ${response.statusText}`
             );
         }
 
-        // Convert the response into JavaScript data.
         const data = await response.json();
 
-        // Check that the dictionary contains an array or an object.
-        if (!Array.isArray(data) &&
-            (typeof data !== "object" || data === null)) {
-            throw new Error("Invalid dictionary format.");
-        }
-
-        // If the dictionary is an array of words:
         if (Array.isArray(data)) {
             const words = cleanWordList(data);
 
@@ -50,7 +40,10 @@ export async function loadWords(filePath = DICTIONARY_PATH) {
             return words;
         }
 
-        // If the dictionary is an object with separate categories:
+        if (typeof data !== "object" || data === null) {
+            throw new Error("Invalid dictionary format.");
+        }
+
         const categories = {};
 
         for (const [category, categoryWords] of Object.entries(data)) {
@@ -59,7 +52,6 @@ export async function loadWords(filePath = DICTIONARY_PATH) {
             }
         }
 
-        // Check that at least one category contains valid words.
         const hasWords = Object.values(categories).some(
             words => words.length > 0
         );
@@ -71,10 +63,8 @@ export async function loadWords(filePath = DICTIONARY_PATH) {
         return categories;
 
     } catch (error) {
-        // Log the original error for debugging.
         console.error("Dictionary loading error:", error);
 
-        // Throw a readable error for the application.
         throw new Error(
             `Could not load the dictionary: ${error.message}`
         );
@@ -82,27 +72,27 @@ export async function loadWords(filePath = DICTIONARY_PATH) {
 }
 
 /**
- * Removes invalid entries and unnecessary whitespace.
+ * Removes invalid words from a word list.
  *
- * @param {Array} words - Original list of words.
- * @returns {string[]} Cleaned list of words.
+ * @param {string[]} words - Words to validate.
+ * @returns {string[]} Cleaned word list.
  */
 function cleanWordList(words) {
     return words
         .filter(word =>
             typeof word === "string" &&
-            word.trim().length > 0
+            word.trim().length > 0 &&
+            /[a-zåäö]/i.test(word)
         )
         .map(word => word.trim());
 }
 
 /**
  * Counts letters in a word.
+ * Finnish letters are included.
+ * Hyphens and punctuation are ignored.
  *
- * Finnish letters Ä, Ö and Å are included.
- * Punctuation, spaces and hyphens are not counted.
- *
- * @param {string} word - Word to check.
+ * @param {string} word - Word to count.
  * @returns {number} Number of letters.
  */
 function countLetters(word) {
@@ -112,14 +102,9 @@ function countLetters(word) {
 }
 
 /**
- * Filters words according to the selected difficulty.
+ * Filters words by difficulty.
  *
- * Difficulty levels:
- * - helppo: up to 5 letters.
- * - keskivaikea: 6-8 letters.
- * - vaikea: 9 or more letters.
- *
- * @param {string[]} words - Available words.
+ * @param {string[]} words - Word list.
  * @param {string} difficulty - Selected difficulty.
  * @returns {string[]} Filtered words.
  */
@@ -146,57 +131,57 @@ function filterByDifficulty(words, difficulty) {
 /**
  * Selects a random word from the dictionary.
  *
- * Supports both:
- * - An array of words.
- * - An object containing word categories.
- *
- * @param {Array|string[]|Object} wordsData - Dictionary data.
- * @param {string} category - Selected category or difficulty.
+ * @param {string[] | Record<string, string[]>} wordsData
+ * @param {string} category - Selected difficulty or category.
  * @returns {string} Randomly selected word.
  */
 export function selectRandomWord(wordsData, category = "kaikki") {
     let availableWords = [];
 
-    // Check whether the dictionary is an array.
     if (Array.isArray(wordsData)) {
-        // Filter the array according to difficulty.
-        availableWords = filterByDifficulty(wordsData, category);
+        const cleanedWords = cleanWordList(wordsData);
+
+        availableWords = filterByDifficulty(
+            cleanedWords,
+            category
+        );
 
     } else if (
         typeof wordsData === "object" &&
         wordsData !== null
     ) {
-        // If a specific category exists, use its words.
         if (
             category !== "kaikki" &&
             Array.isArray(wordsData[category])
         ) {
-            availableWords = wordsData[category];
+            availableWords = cleanWordList(wordsData[category]);
 
         } else {
-            // Otherwise, combine all category word lists.
             availableWords = Object.values(wordsData)
                 .filter(Array.isArray)
                 .flat();
+
+            availableWords = cleanWordList(availableWords);
+
+            availableWords = filterByDifficulty(
+                availableWords,
+                category
+            );
         }
 
     } else {
         throw new Error("Invalid dictionary data.");
     }
 
-    // Make sure the selected list contains words.
     if (availableWords.length === 0) {
         throw new Error(
             `No words available for the selected category: ${category}`
         );
     }
 
-    // Select a random index.
     const randomIndex = Math.floor(
         Math.random() * availableWords.length
     );
 
-    // Return the selected word.
     return availableWords[randomIndex];
 }
-
