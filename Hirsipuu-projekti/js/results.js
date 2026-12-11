@@ -75,15 +75,15 @@ function persist() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(resultsCache));
 }
 
-// Piirtää Top 10 -tulostaulukon HTML-sivulle
-export function renderLeaderboard(containerId = "leaderboardBody") {
+// Piirtää Top 10 -tulostaulukon HTML-sivulle (5 saraketta, kohde: #leaderboard-body)
+export function renderLeaderboard(containerId = "leaderboard-body") {
   const container = document.getElementById(containerId);
   if (!container) return;
 
   const top10 = resultsCache.slice(0, 10);
 
   if (top10.length === 0) {
-    container.innerHTML = `<tr><td colspan="6">Ei vielä tuloksia.</td></tr>`;
+    container.innerHTML = `<tr><td colspan="5">Ei vielä tuloksia.</td></tr>`;
     return;
   }
 
@@ -94,9 +94,8 @@ export function renderLeaderboard(containerId = "leaderboardBody") {
         <td>${index + 1}.</td>
         <td>${escapeHtml(item.nickname)}</td>
         <td>${escapeHtml(item.word)}</td>
-        <td>${item.wrongGuesses}</td>
-        <td>${item.timeSeconds.toFixed(1)} s</td>
-        <td>${item.date}</td>
+        <td>${Number(item.wrongGuesses || 0)}</td>
+        <td>${Number(item.timeSeconds || 0).toFixed(1)} s</td>
       </tr>
     `
     )
