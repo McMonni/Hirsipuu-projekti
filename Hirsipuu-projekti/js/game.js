@@ -1,54 +1,136 @@
+
+/**
+ * game.js
+ *
+ * Handles the core Hangman game logic:
+ * - Stores the secret word and player guesses.
+ * - Displays the masked word.
+ * - Validates letter guesses.
+ * - Checks win and loss conditions.
+ * - Calculates the final score.
+ * - Saves and restores game state.
+ */
+
 export class HangmanGame {
     constructor(word, maxWrong = 6, difficulty = "kaikki") {
-        this.word = word.toUpperCase();
+        if (typeof word !== "string" || !/[a-zåäö]/i.test(word)) {
+            throw new Error("The secret word must contain at least one letter.");
+        }
+
+        this.word = word.trim().toUpperCase();
         this.maxWrong = maxWrong;
         this.difficulty = difficulty;
+
         this.guessedLetters = [];
         this.wrongGuesses = [];
     }
 
-    // Korjattu displayWord: näyttää arvatut kirjaimet ja alaviivat muille
-    getMaskedWord() {
-        return this.word
-            .split('')
-            .map(letter => (this.guessedLetters.includes(letter) ? letter : '_'))
-            .join(' ');
+    /**
+     * Checks whether a character is a valid game letter.
+     * Supports English and Finnish alphabets.
+     */
+    isValidLetter(letter) {
+        return typeof letter === "string" &&
+            /^[A-ZÅÄÖ]$/i.test(letter);
     }
 
-    // Käsittelee yhden kirjainarvauksen
+    /**
+     * Returns the word with guessed letters visible.
+     * Punctuation and hyphens are visible from the beginning.
+     */
+    getMaskedWord() {
+        return this.word
+            .split("")
+            .map(character => {
+                if (!/[A-ZÅÄÖ]/i.test(character)) {
+                    return character;
+                }
+
+                return this.guessedLetters.includes(character)
+                    ? character
+                    : "_";
+            })
+            .join(" ");
+    }
+
+    /**
+     * Processes a player's letter guess.
+     */
     guess(letter) {
+        if (!this.isValidLetter(letter)) {
+            return {
+                isCorrect: false,
+                alreadyGuessed: false,
+                invalid: true
+            };
+        }
+
         const char = letter.toUpperCase();
 
         if (this.isGameOver || this.guessedLetters.includes(char)) {
-            return { isCorrect: false, alreadyGuessed: true };
+            return {
+                isCorrect: false,
+                alreadyGuessed: true,
+                invalid: false
+            };
         }
 
         this.guessedLetters.push(char);
+
         const isCorrect = this.word.includes(char);
 
         if (!isCorrect) {
             this.wrongGuesses.push(char);
         }
 
-        return { isCorrect, alreadyGuessed: false };
+        return {
+            isCorrect,
+            alreadyGuessed: false,
+            invalid: false
+        };
     }
 
+    /**
+     * Checks whether all letters have been guessed.
+     * Punctuation and hyphens do not need to be guessed.
+     */
     get isWon() {
-        return this.word.split('').every(letter => this.guessedLetters.includes(letter));
+        const wordLetters = this.word.match(/[A-ZÅÄÖ]/gi) || [];
+
+        return wordLetters.every(letter =>
+            this.guessedLetters.includes(letter)
+        );
     }
 
+    /**
+     * Checks whether the game has ended.
+     */
     get isGameOver() {
-        return this.isWon || this.wrongGuesses.length >= this.maxWrong;
+        return this.isWon ||
+            this.wrongGuesses.length >= this.maxWrong;
     }
 
+    /**
+     * Calculates the player's final score.
+     */
     calculateScore(timeSeconds) {
-        if (!this.isWon) return 0;
-        const baseScore = this.word.length * 100;
+        if (!this.isWon) {
+            return 0;
+        }
+
+        const letterCount = (this.word.match(/[A-ZÅÄÖ]/gi) || []).length;
+
+        const baseScore = letterCount * 100;
         const errorPenalty = this.wrongGuesses.length * 50;
         const timePenalty = Math.floor(timeSeconds * 2);
+
         return Math.max(10, baseScore - errorPenalty - timePenalty);
     }
 
+    /**
+     * Converts the current game into a plain object.
+     * Used to save an unfinished game.
+     */
     toState() {
         return {
             word: this.word,
@@ -60,10 +142,28 @@ export class HangmanGame {
         };
     }
 
+    /**
+     * Restores a game from a previously saved state.
+     */
     static fromState(state) {
-        const game = new HangmanGame(state.word, state.maxWrong, state.difficulty);
-        game.guessedLetters = Array.isArray(state.guessedLetters) ? state.guessedLetters : [];
-        game.wrongGuesses = Array.isArray(state.wrongGuesses) ? state.wrongGuesses : [];
+        if (!state || typeof state.word !== "string") {
+            throw new Error("Invalid saved game state.");
+        }
+
+        const game = new HangmanGame(
+            state.word,
+            state.maxWrong ?? 6,
+            state.difficulty ?? "kaikki"
+        );
+
+        game.guessedLetters = Array.isArray(state.guessedLetters)
+            ? state.guessedLetters.map(letter => letter.toUpperCase())
+            : [];
+
+        game.wrongGuesses = Array.isArray(state.wrongGuesses)
+            ? state.wrongGuesses.map(letter => letter.toUpperCase())
+            : [];
+
         return game;
     }
 }
